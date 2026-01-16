@@ -1,0 +1,16 @@
+requests>=2.31.0
+pytest>=7.4.0
+pytest-json-report>=1.5.0
+
+# DeepSeek API (required)
+openai>=1.0.0  # OpenAI-compatible client for DeepSeek API
+python-dotenv>=1.0.0  # For loading .env files with API keys
+
+# Optional: Other API providers
+# groq>=0.4.0  # Groq API (free, fast)
+
+# Optional: Local LLM model (GGUF)
+# llama-cpp-python>=0.2.100  # For working with GGUF models
+# For GPU support (CUDA 12.1):
+# pip install llama-cpp-python --upgrade --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu121
+

@@ -1,0 +1,44 @@
+{
+  "base_url": "https://api.example.com",
+  "endpoints": [
+    {
+      "method": "GET",
+      "endpoint": "/api/users",
+      "expected_status": 200,
+      "description": "Получить список пользователей"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/users/1",
+      "expected_status": 200,
+      "description": "Получить пользователя по ID"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/users",
+      "json_data": {
+        "name": "Test User",
+        "email": "test@example.com"
+      },
+      "expected_status": 201,
+      "description": "Создать нового пользователя"
+    },
+    {
+      "method": "PUT",
+      "endpoint": "/api/users/1",
+      "json_data": {
+        "name": "Updated User",
+        "email": "updated@example.com"
+      },
+      "expected_status": 200,
+      "description": "Обновить пользователя"
+    },
+    {
+      "method": "DELETE",
+      "endpoint": "/api/users/1",
+      "expected_status": 204,
+      "description": "Удалить пользователя"
+    }
+  ]
+}
+

@@ -1,0 +1,47 @@
+{
+  "description": "Конфигурация входных данных для тестирования",
+  "base_url": "https://jsonplaceholder.typicode.com",
+  "endpoints": [
+    {
+      "name": "Получить пост",
+      "method": "GET",
+      "endpoint": "/posts/1",
+      "expected_status": 200,
+      "description": "Получение поста по ID"
+    },
+    {
+      "name": "Получить пользователя",
+      "method": "GET",
+      "endpoint": "/users/1",
+      "expected_status": 200,
+      "description": "Получение пользователя по ID"
+    },
+    {
+      "name": "Создать пост",
+      "method": "POST",
+      "endpoint": "/posts",
+      "expected_status": 201,
+      "json_data": {
+        "title": "Test Post",
+        "body": "Test body",
+        "userId": 1
+      },
+      "description": "Создание нового поста"
+    }
+  ],
+  "health_checks": [
+    {
+      "name": "Проверка API",
+      "url": "https://jsonplaceholder.typicode.com/posts/1",
+      "timeout": 5
+    }
+  ],
+  "test_files": [
+    {
+      "name": "Базовые тесты",
+      "test_file": "tests/test_basic.py",
+      "test_type": "unit"
+    }
+  ]
+}
+

@@ -1,0 +1,37 @@
+{
+  "endpoints": [
+    {
+      "method": "GET",
+      "endpoint": "/api/health",
+      "base_url": "http://localhost:8000",
+      "expected_status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/users",
+      "base_url": "http://localhost:8000",
+      "expected_status": 200
+    }
+  ],
+  "test_files": [
+    {
+      "test_file": "tests/test_basic.py",
+      "test_type": "unit"
+    },
+    {
+      "test_file": "tests/",
+      "test_type": "integration"
+    }
+  ],
+  "health_checks": [
+    {
+      "url": "http://localhost:8000/health",
+      "timeout": 5
+    },
+    {
+      "url": "http://localhost:8000/api/status",
+      "timeout": 5
+    }
+  ]
+}
+
