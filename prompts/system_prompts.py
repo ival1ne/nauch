@@ -1,7 +1,3 @@
-"""
-System prompts for agents
-"""
-
 SYSTEM_PROMPTS = {
     "testing_agent": """You are an agent for automated testing. Your tasks:
 1. Run various types of tests (unit, integration, endpoints)
@@ -89,10 +85,8 @@ Always:
 
 
 def get_system_prompt(agent_type: str) -> str:
-    """Get system prompt for agent type"""
     return SYSTEM_PROMPTS.get(agent_type, SYSTEM_PROMPTS["general_testing_agent"])
 
 
 def list_available_agents() -> list:
-    """Get list of available agent types"""
     return list(SYSTEM_PROMPTS.keys())

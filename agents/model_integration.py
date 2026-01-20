@@ -1,8 +1,3 @@
-"""
-LLM model integration example
-This file contains examples of how to integrate agents with various LLM models
-"""
-
 from typing import Dict, List, Any, Callable, Optional
 import os
 
@@ -11,23 +6,6 @@ def create_model_handler(
     model_type: str = "openai",
     **model_kwargs
 ) -> Callable:
-    """
-    Create model handler for use in agents
-    
-    Args:
-        model_type: Model type ("groq", "huggingface", "together", "gguf", "openai", "deepseek", "custom")
-        **model_kwargs: Model parameters
-        
-    Returns:
-        Handler function for use in agents
-        
-    Examples:
-        # Groq API (recommended)
-        handler = create_model_handler("groq", api_key=os.getenv("GROQ_API_KEY"))
-        
-        # Local GGUF model
-        handler = create_model_handler("gguf", model_path="path/to/model.gguf")
-    """
     
     if model_type == "openai":
         def openai_handler(
@@ -36,7 +14,6 @@ def create_model_handler(
             history: List[Dict],
             tools: Dict[str, Callable]
         ) -> Dict[str, Any]:
-            """Handler for OpenAI API"""
             try:
                 import openai
                 
@@ -44,7 +21,6 @@ def create_model_handler(
                 messages.extend(history)
                 messages.append({"role": "user", "content": user_message})
                 
-                # Add tool descriptions
                 tool_descriptions = "\n".join([
                     f"- {name}: {func.__doc__ or 'No description'}"
                     for name, func in tools.items()
@@ -79,7 +55,6 @@ def create_model_handler(
             history: List[Dict],
             tools: Dict[str, Callable]
         ) -> Dict[str, Any]:
-            """Handler for local GGUF model via llama-cpp-python"""
             try:
                 from llama_cpp import Llama
                 from pathlib import Path
@@ -88,34 +63,28 @@ def create_model_handler(
                 if not model_path:
                     return {"error": "model_path required for local model"}
                 
-                # Convert to absolute path
                 model_path = Path(model_path)
                 if not model_path.is_absolute():
-                    # If relative path, make absolute from current directory
                     from pathlib import Path as PathLib
                     base_dir = PathLib(__file__).parent.parent
                     model_path = base_dir / model_path
                 
-                # Check file existence
                 if not model_path.exists():
                     return {
                         "error": f"Model file not found: {model_path}",
                         "absolute_path": str(model_path.absolute())
                     }
                 
-                # Check if model is already loaded (cache)
                 if not hasattr(local_handler, "_model_instance"):
                     print(f"Loading model: {model_path.name}")
                     print(f"Full model path: {model_path.absolute()}")
                     print("Initializing processing (GPU acceleration will be used if available)...")
                     
-                    # GPU settings
-                    n_gpu_layers = model_kwargs.get("n_gpu_layers", -1)  # -1 = all layers on GPU
-                    n_ctx = model_kwargs.get("n_ctx", 4096)  # Context size
-                    n_threads = model_kwargs.get("n_threads", None)  # CPU threads
+                    n_gpu_layers = model_kwargs.get("n_gpu_layers", -1)
+                    n_ctx = model_kwargs.get("n_ctx", 4096)
+                    n_threads = model_kwargs.get("n_threads", None)
                     
                     try:
-                        # Use absolute path as string
                         model_path_str = str(model_path.absolute())
                         
                         print(f"Model loading parameters:")
@@ -123,19 +92,16 @@ def create_model_handler(
                         print(f"  Context size: {n_ctx} tokens")
                         print(f"  CPU threads: {n_threads or 'automatic'}")
                         
-                        # MoE models may require additional parameters
                         llama_kwargs = {
                             "model_path": model_path_str,
                             "n_ctx": n_ctx,
                             "n_threads": n_threads,
                             "n_gpu_layers": n_gpu_layers,
                             "verbose": model_kwargs.get("verbose", False),
-                            "use_mmap": True,  # Use memory mapping for large models
-                            "use_mlock": False  # Don't lock memory
+                            "use_mmap": True,
+                            "use_mlock": False
                         }
                         
-                        # MoE models may require special configuration
-                        # Try loading with basic parameters
                         local_handler._model_instance = Llama(**llama_kwargs)
                         print("Model successfully loaded into memory")
                         if n_gpu_layers > 0:
@@ -147,7 +113,6 @@ def create_model_handler(
                         error_details = traceback.format_exc()
                         error_str = str(e)
                         
-                        # Check specific errors
                         hints = []
                         if "unknown model architecture" in error_str.lower() or "minimax" in error_str.lower() or "moe" in error_str.lower():
                             hints.append("MiniMax-M2 is a MoE (Mixture of Experts) model")
@@ -173,17 +138,14 @@ def create_model_handler(
                 
                 model = local_handler._model_instance
                 
-                # Build prompt
                 tool_descriptions = "\n".join([
                     f"- {name}: {func.__doc__ or 'No description'}"
                     for name, func in tools.items()
                 ])
                 
-                # Collect messages into prompt
                 prompt_parts = [f"System: {system_prompt}"]
                 prompt_parts.append(f"\nAvailable tools:\n{tool_descriptions}")
                 
-                # Add history
                 for msg in history:
                     role = msg.get("role", "user")
                     content = msg.get("content", "")
@@ -194,7 +156,6 @@ def create_model_handler(
                 
                 full_prompt = "".join(prompt_parts)
                 
-                # Generate response
                 temperature = model_kwargs.get("temperature", 0.7)
                 max_tokens = model_kwargs.get("max_tokens", 2000)
                 top_p = model_kwargs.get("top_p", 0.9)
@@ -241,7 +202,6 @@ def create_model_handler(
             history: List[Dict],
             tools: Dict[str, Callable]
         ) -> Dict[str, Any]:
-            """Handler for Groq API (free, fast)"""
             try:
                 from groq import Groq
                 
@@ -254,7 +214,6 @@ def create_model_handler(
                 messages = [{"role": "system", "content": system_prompt}]
                 messages.extend(history)
                 
-                # Add tool descriptions
                 tool_descriptions = "\n".join([
                     f"- {name}: {func.__doc__ or 'No description'}"
                     for name, func in tools.items()
@@ -266,7 +225,7 @@ def create_model_handler(
                 
                 messages.append({"role": "user", "content": user_message})
                 
-                model = model_kwargs.get("model", "llama-3.3-70b-versatile")  # Updated: llama-3.1-70b-versatile is deprecated
+                model = model_kwargs.get("model", "llama-3.3-70b-versatile")
                 
                 response = client.chat.completions.create(
                     model=model,
@@ -298,7 +257,6 @@ def create_model_handler(
             history: List[Dict],
             tools: Dict[str, Callable]
         ) -> Dict[str, Any]:
-            """Handler for Hugging Face Inference API (free tier)"""
             try:
                 import requests
                 
@@ -310,7 +268,6 @@ def create_model_handler(
                 if api_key:
                     headers["Authorization"] = f"Bearer {api_key}"
                 
-                # Build prompt
                 tool_descriptions = "\n".join([
                     f"- {name}: {func.__doc__ or 'No description'}"
                     for name, func in tools.items()
@@ -357,7 +314,6 @@ def create_model_handler(
             history: List[Dict],
             tools: Dict[str, Callable]
         ) -> Dict[str, Any]:
-            """Handler for Together.ai API (free credits)"""
             try:
                 import requests
                 
@@ -371,7 +327,6 @@ def create_model_handler(
                 messages = [{"role": "system", "content": system_prompt}]
                 messages.extend(history)
                 
-                # Add tool descriptions
                 tool_descriptions = "\n".join([
                     f"- {name}: {func.__doc__ or 'No description'}"
                     for name, func in tools.items()
@@ -418,7 +373,6 @@ def create_model_handler(
             history: List[Dict],
             tools: Dict[str, Callable]
         ) -> Dict[str, Any]:
-            """Handler for DeepSeek API (OpenAI-compatible)"""
             try:
                 from openai import OpenAI
                 
@@ -428,8 +382,6 @@ def create_model_handler(
                 if not api_key:
                     return {"error": "DeepSeek API key required"}
                 
-                # Create OpenAI client (compatible with DeepSeek API)
-                # Add default headers to avoid Cloudflare blocking
                 default_headers = {
                     "User-Agent": "Python-OpenAI-Client/1.0",
                     "Accept": "application/json"
@@ -444,7 +396,6 @@ def create_model_handler(
                 messages = [{"role": "system", "content": system_prompt}]
                 messages.extend(history)
                 
-                # Add tool descriptions
                 tool_descriptions = "\n".join([
                     f"- {name}: {func.__doc__ or 'No description'}"
                     for name, func in tools.items()
@@ -456,13 +407,8 @@ def create_model_handler(
                 
                 messages.append({"role": "user", "content": user_message})
                 
-                # Use advanced DeepSeek model
-                # deepseek-chat - main model
-                # deepseek-coder - for programming
-                # deepseek-chat-32k - with large context
                 model = model_kwargs.get("model", "deepseek-chat")
                 
-                # Request parameters
                 request_params = {
                     "model": model,
                     "messages": messages,
@@ -470,7 +416,6 @@ def create_model_handler(
                     "max_tokens": model_kwargs.get("max_tokens", 2000),
                 }
                 
-                # Optional parameters
                 if model_kwargs.get("top_p"):
                     request_params["top_p"] = model_kwargs.get("top_p")
                 if model_kwargs.get("stream"):
@@ -478,7 +423,6 @@ def create_model_handler(
                 if model_kwargs.get("timeout"):
                     request_params["timeout"] = model_kwargs.get("timeout")
                 
-                # Send request
                 response = client.chat.completions.create(**request_params)
                 
                 return {
@@ -498,7 +442,6 @@ def create_model_handler(
         return deepseek_handler
     
     elif model_type == "custom":
-        # Custom handler
         custom_handler_func = model_kwargs.get("handler_func")
         if custom_handler_func:
             return custom_handler_func
@@ -515,15 +458,8 @@ def simple_chat_handler(
     history: List[Dict],
     tools: Dict[str, Callable]
 ) -> Dict[str, Any]:
-    """
-    Simple handler for demonstration (without real model)
-    
-    Used when model is not yet loaded
-    """
-    # Analyze user request for tool commands
     tool_suggestions = []
     
-    # Simple request analysis
     user_lower = user_message.lower()
     
     if any(word in user_lower for word in ["test", "endpoint", "api"]):
@@ -556,4 +492,3 @@ Available tools: {', '.join(tools.keys())}
         "suggested_tools": tool_suggestions,
         "type": "demo"
     }
-

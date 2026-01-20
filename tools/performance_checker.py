@@ -1,6 +1,3 @@
-"""
-Tool for checking API endpoint performance
-"""
 import time
 import requests
 from typing import Dict, Any, Optional, List
@@ -9,7 +6,6 @@ import statistics
 
 
 class PerformanceChecker:
-    """Class for checking API performance"""
     
     def check_performance(
         self,
@@ -20,22 +16,7 @@ class PerformanceChecker:
         timeout: int = 30,
         **kwargs
     ) -> Dict[str, Any]:
-        """
-        Check API endpoint performance
-        
-        Args:
-            endpoint: Endpoint URL
-            method: HTTP method (GET, POST, PUT, DELETE)
-            iterations: Number of iterations for testing
-            base_url: Base URL (if endpoint is relative)
-            timeout: Timeout for each request
-            **kwargs: Additional request parameters (headers, data, json, etc.)
-            
-        Returns:
-            Performance check result
-        """
         try:
-            # Build full URL
             if base_url and not endpoint.startswith("http"):
                 full_url = f"{base_url.rstrip('/')}/{endpoint.lstrip('/')}"
             else:
@@ -43,13 +24,11 @@ class PerformanceChecker:
             
             method_func = getattr(requests, method.lower(), requests.get)
             
-            # Arrays for collecting metrics
             response_times = []
             status_codes = []
             response_sizes = []
             errors = []
             
-            # Execute multiple requests
             for i in range(iterations):
                 try:
                     start_time = time.time()
@@ -65,7 +44,6 @@ class PerformanceChecker:
                 except requests.exceptions.RequestException as e:
                     errors.append(f"Iteration {i+1}: {str(e)}")
             
-            # Calculate statistics
             if response_times:
                 result = {
                     "timestamp": datetime.now().isoformat(),
@@ -97,7 +75,6 @@ class PerformanceChecker:
                     "success": True
                 }
                 
-                # Performance rating
                 avg_time = result["performance"]["response_time"]["avg"]
                 if avg_time < 0.5:
                     result["performance_rating"] = "excellent"
@@ -108,7 +85,6 @@ class PerformanceChecker:
                 else:
                     result["performance_rating"] = "slow"
                 
-                # Recommendations
                 recommendations = []
                 if avg_time > 2.0:
                     recommendations.append("Response time exceeds 2 seconds - optimization recommended")
@@ -152,17 +128,6 @@ class PerformanceChecker:
         iterations: int = 5,
         **kwargs
     ) -> Dict[str, Any]:
-        """
-        Сравнивает производительность нескольких эндпойнтов
-        
-        Args:
-            endpoints: Список словарей с ключами 'endpoint', 'method', 'base_url'
-            iterations: Количество итераций для каждого эндпойнта
-            **kwargs: Дополнительные параметры
-            
-        Returns:
-            Результат сравнения производительности
-        """
         results = []
         for endpoint_config in endpoints:
             result = self.check_performance(
@@ -174,7 +139,6 @@ class PerformanceChecker:
             )
             results.append(result)
         
-        # Находим самый быстрый и самый медленный
         successful_results = [r for r in results if r.get("success")]
         if successful_results:
             fastest = min(successful_results, key=lambda x: x["performance"]["response_time"]["avg"])
@@ -206,7 +170,6 @@ class PerformanceChecker:
         }
 
 
-# Создаем экземпляр для использования
 _performance_checker = PerformanceChecker()
 
 
@@ -218,30 +181,6 @@ def check_performance_tool(
     timeout: int = 30,
     **kwargs
 ) -> Dict[str, Any]:
-    """
-    Проверяет производительность API эндпойнта
-    
-    Args:
-        endpoint: URL эндпойнта
-        method: HTTP метод (GET, POST, PUT, DELETE)
-        iterations: Количество итераций для усреднения (по умолчанию 5)
-        base_url: Базовый URL (если endpoint относительный)
-        timeout: Таймаут для каждого запроса в секундах
-        **kwargs: Дополнительные параметры запроса
-        
-    Returns:
-        Результат проверки производительности с метриками:
-        - Время отклика (мин, макс, среднее, медиана)
-        - Размер ответа
-        - Статус коды
-        - Рекомендации по оптимизации
-        
-    Example:
-        check_performance_tool(
-            endpoint="https://api.example.com/users",
-            iterations=10
-        )
-    """
     return _performance_checker.check_performance(
         endpoint=endpoint,
         method=method,
@@ -250,4 +189,3 @@ def check_performance_tool(
         timeout=timeout,
         **kwargs
     )
-

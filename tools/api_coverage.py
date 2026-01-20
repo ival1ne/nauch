@@ -1,12 +1,8 @@
-"""
-Tool for checking API test coverage
-"""
 from typing import Dict, Any, List, Set
 from datetime import datetime
 
 
 class APICoverageChecker:
-    """Class for checking API test coverage"""
     
     def check_coverage(
         self,
@@ -14,19 +10,7 @@ class APICoverageChecker:
         tested_endpoints: List[Dict[str, Any]],
         base_url: str = ""
     ) -> Dict[str, Any]:
-        """
-        Check test coverage for API endpoints
-        
-        Args:
-            endpoints: List of all available endpoints
-            tested_endpoints: List of tested endpoints (dicts with endpoint, method, etc.)
-            base_url: Base URL
-            
-        Returns:
-            Coverage analysis result
-        """
         try:
-            # Normalize endpoints
             all_endpoints = set()
             for ep in endpoints:
                 if base_url and not ep.startswith("http"):
@@ -44,13 +28,11 @@ class APICoverageChecker:
                     normalized = ep
                 tested_set.add(normalized)
             
-            # Calculate coverage
             covered = all_endpoints.intersection(tested_set)
             uncovered = all_endpoints - tested_set
             
             coverage_percentage = (len(covered) / len(all_endpoints) * 100) if all_endpoints else 0
             
-            # Group by HTTP methods
             methods_used = {}
             for test in tested_endpoints:
                 method = test.get("method", "GET").upper()
@@ -93,17 +75,5 @@ def check_api_coverage_tool(
     tested_endpoints: List[Dict[str, Any]],
     base_url: str = ""
 ) -> Dict[str, Any]:
-    """
-    Wrapper function for API coverage checking in agents
-    
-    Args:
-        endpoints: List of all endpoints
-        tested_endpoints: List of tested endpoints
-        base_url: Base URL
-        
-    Returns:
-        Coverage analysis result
-    """
     checker = APICoverageChecker()
     return checker.check_coverage(endpoints, tested_endpoints, base_url)
-

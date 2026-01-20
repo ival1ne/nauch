@@ -1,13 +1,9 @@
-"""
-Tool for comparing API endpoints
-"""
 import requests
 from typing import Dict, Any, Optional
 from datetime import datetime
 
 
 class EndpointComparator:
-    """Class for comparing API endpoints"""
     
     def compare_endpoints(
         self,
@@ -17,21 +13,7 @@ class EndpointComparator:
         base_url: str = "",
         **kwargs
     ) -> Dict[str, Any]:
-        """
-        Compare two API endpoints
-        
-        Args:
-            endpoint1: First endpoint URL
-            endpoint2: Second endpoint URL
-            method: HTTP method (GET, POST, PUT, DELETE)
-            base_url: Base URL (if endpoints are relative)
-            **kwargs: Additional request parameters
-            
-        Returns:
-            Comparison result
-        """
         try:
-            # Build full URLs
             if base_url and not endpoint1.startswith("http"):
                 url1 = f"{base_url.rstrip('/')}/{endpoint1.lstrip('/')}"
             else:
@@ -44,11 +26,9 @@ class EndpointComparator:
             
             method_func = getattr(requests, method.lower(), requests.get)
             
-            # Make requests
             response1 = method_func(url1, timeout=10, **kwargs)
             response2 = method_func(url2, timeout=10, **kwargs)
             
-            # Compare responses
             comparison = {
                 "timestamp": datetime.now().isoformat(),
                 "endpoint1": url1,
@@ -96,19 +76,5 @@ def compare_endpoints_tool(
     base_url: str = "",
     **kwargs
 ) -> Dict[str, Any]:
-    """
-    Wrapper function for comparing endpoints in agents
-    
-    Args:
-        endpoint1: First endpoint URL
-        endpoint2: Second endpoint URL
-        method: HTTP method
-        base_url: Base URL
-        **kwargs: Additional parameters
-        
-    Returns:
-        Comparison result
-    """
     comparator = EndpointComparator()
     return comparator.compare_endpoints(endpoint1, endpoint2, method, base_url, **kwargs)
-

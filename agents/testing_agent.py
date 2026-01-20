@@ -1,6 +1,3 @@
-"""
-Agent for automated testing
-"""
 from typing import Dict, Optional, Callable
 from .base_agent import SimpleAgent
 from tools import (
@@ -19,7 +16,6 @@ from prompts.system_prompts import get_system_prompt
 
 
 class TestingAgent(SimpleAgent):
-    """Agent for automated testing"""
     
     def __init__(self, model_handler: Optional[Callable] = None):
         tools = {
@@ -45,34 +41,22 @@ class TestingAgent(SimpleAgent):
         )
     
     def run_full_test_suite(self, test_config: Dict) -> Dict:
-        """
-        Run full test suite
-        
-        Args:
-            test_config: Test configuration
-                - endpoints: list of endpoints to test
-                - test_files: list of test files
-                - health_checks: list of URLs for health checks
-        """
         results = {
             "endpoint_tests": [],
             "automated_tests": [],
             "health_checks": []
         }
         
-        # Endpoint testing
         if "endpoints" in test_config:
             for endpoint_config in test_config["endpoints"]:
                 result = self.execute_tool("test_endpoint", **endpoint_config)
                 results["endpoint_tests"].append(result)
         
-        # Automated tests
         if "test_files" in test_config:
             for test_file_config in test_config["test_files"]:
                 result = self.execute_tool("run_automated_tests", **test_file_config)
                 results["automated_tests"].append(result)
         
-        # Health checks
         if "health_checks" in test_config:
             for health_check in test_config["health_checks"]:
                 result = self.execute_tool("check_health", **health_check)
@@ -82,7 +66,6 @@ class TestingAgent(SimpleAgent):
 
 
 class EndpointTestingAgent(SimpleAgent):
-    """Specialized agent for endpoint testing"""
     
     def __init__(self, model_handler: Optional[Callable] = None):
         tools = {
@@ -100,13 +83,6 @@ class EndpointTestingAgent(SimpleAgent):
         )
     
     def test_all_endpoints(self, endpoints: list, base_url: str = "") -> Dict:
-        """
-        Test all endpoints from list
-        
-        Args:
-            endpoints: List of endpoint configurations
-            base_url: Base URL
-        """
         results = []
         for endpoint_config in endpoints:
             if "base_url" not in endpoint_config:
@@ -123,7 +99,6 @@ class EndpointTestingAgent(SimpleAgent):
 
 
 class MonitoringAgent(SimpleAgent):
-    """Agent for monitoring and health checking"""
     
     def __init__(self, model_handler: Optional[Callable] = None):
         from tools.monitoring_tester import MonitoringTester

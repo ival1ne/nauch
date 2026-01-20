@@ -1,18 +1,14 @@
-"""
-Demonstration of agent system with LLM model (local or via API)
-"""
 from agents.model_integration import create_model_handler
 from agents import TestingAgent, EndpointTestingAgent
 from config import MODEL_CONFIG
 from pathlib import Path
 import os
 
-# Load .env file if exists
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
-    pass  # python-dotenv is optional
+    pass
 
 def main():
     print("=" * 80)
@@ -22,7 +18,6 @@ def main():
     
     model_type = MODEL_CONFIG.get("type", "deepseek")
     
-    # Check if local model file exists
     if model_type == "gguf":
         model_path = Path(MODEL_CONFIG["model_path"])
         if not model_path or not model_path.exists():
@@ -66,7 +61,6 @@ def main():
     
     print()
     
-    # Create model handler
     print("Initializing model handler...")
     print(f"  Model type: {model_type}")
     
@@ -86,7 +80,6 @@ def main():
     print()
     
     try:
-        # Use parameters from config
         handler_kwargs = {
             "temperature": MODEL_CONFIG.get("temperature", 0.7),
             "max_tokens": MODEL_CONFIG.get("max_tokens", 2000),
@@ -142,7 +135,6 @@ def main():
     print("=" * 80)
     print()
     
-    # Create agent with model
     print("Creating testing agent...")
     agent = TestingAgent(model_handler=handler)
     print(f"Agent created: {agent.name}")
@@ -155,7 +147,6 @@ def main():
     print("-" * 80)
     print()
     
-    # Test 1: Simple request
     print("=" * 80)
     print("TEST 1: TEXT REQUEST PROCESSING")
     print("=" * 80)
@@ -189,7 +180,6 @@ def main():
     
     print()
     
-    # Test 2: Request with tool execution
     print("=" * 80)
     print("TEST 2: TESTING TOOL EXECUTION")
     print("=" * 80)
@@ -209,7 +199,6 @@ def main():
         print(response["llm_response"]["content"][:500])
         print("-" * 80)
     
-    # Show tool execution results
     if agent.tool_results:
         print("\nTool execution results:")
         print("-" * 80)

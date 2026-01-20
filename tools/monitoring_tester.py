@@ -1,6 +1,3 @@
-"""
-Инструмент для мониторингового тестирования
-"""
 import time
 import requests
 from typing import Dict, List, Optional, Any
@@ -9,7 +6,6 @@ import threading
 
 
 class MonitoringTester:
-    """Класс для мониторингового тестирования (периодические проверки)"""
     
     def __init__(self):
         self.monitoring_results = []
@@ -17,16 +13,6 @@ class MonitoringTester:
         self.monitoring_thread = None
     
     def check_health(self, url: str, timeout: int = 5) -> Dict[str, Any]:
-        """
-        Проверяет здоровье сервиса (health check)
-        
-        Args:
-            url: URL для проверки
-            timeout: Таймаут запроса
-            
-        Returns:
-            Результат проверки здоровья
-        """
         try:
             start_time = time.time()
             response = requests.get(url, timeout=timeout)
@@ -44,7 +30,7 @@ class MonitoringTester:
             try:
                 result["response_body"] = response.json()
             except:
-                result["response_body"] = response.text[:500]  # Ограничиваем размер
+                result["response_body"] = response.text[:500]
             
         except requests.exceptions.Timeout:
             result = {
@@ -73,17 +59,6 @@ class MonitoringTester:
         interval: int = 60,
         duration: Optional[int] = None
     ) -> Dict[str, Any]:
-        """
-        Мониторит список эндпойнтов с заданным интервалом
-        
-        Args:
-            endpoints: Список URL для мониторинга
-            interval: Интервал проверок в секундах
-            duration: Длительность мониторинга в секундах (None = бесконечно)
-            
-        Returns:
-            Статус запуска мониторинга
-        """
         if self.is_monitoring:
             return {
                 "success": False,
@@ -119,7 +94,6 @@ class MonitoringTester:
         }
     
     def stop_monitoring(self) -> Dict[str, Any]:
-        """Останавливает мониторинг"""
         if not self.is_monitoring:
             return {
                 "success": False,
@@ -138,7 +112,6 @@ class MonitoringTester:
         }
     
     def get_monitoring_stats(self) -> Dict[str, Any]:
-        """Возвращает статистику мониторинга"""
         if not self.monitoring_results:
             return {
                 "total_checks": 0,
@@ -172,9 +145,5 @@ class MonitoringTester:
 
 
 def check_health_tool(url: str, timeout: int = 5) -> Dict[str, Any]:
-    """
-    Функция-обертка для использования в агентах
-    """
     tester = MonitoringTester()
     return tester.check_health(url, timeout)
-

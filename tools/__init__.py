@@ -1,6 +1,3 @@
-"""
-Tools for agent system
-"""
 from .endpoint_tester import EndpointTester, test_endpoint_tool
 from .automated_tester import AutomatedTester, run_automated_tests_tool
 from .monitoring_tester import MonitoringTester, check_health_tool
@@ -34,4 +31,3 @@ __all__ = [
     "APICoverageChecker",
     "check_api_coverage_tool"
 ]
-

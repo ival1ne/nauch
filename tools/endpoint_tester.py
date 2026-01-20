@@ -1,6 +1,3 @@
-"""
-Tool for testing API endpoints
-"""
 import requests
 import json
 from typing import Dict, List, Optional, Any
@@ -8,7 +5,6 @@ from datetime import datetime
 
 
 class EndpointTester:
-    """Class for testing API endpoints"""
     
     def __init__(self, base_url: str = "", timeout: int = 10):
         self.base_url = base_url
@@ -25,21 +21,6 @@ class EndpointTester:
         json_data: Optional[Dict] = None,
         expected_status: Optional[int] = None
     ) -> Dict[str, Any]:
-        """
-        Test endpoint
-        
-        Args:
-            method: HTTP method (GET, POST, PUT, DELETE, etc.)
-            endpoint: Endpoint path
-            headers: HTTP headers
-            params: Query parameters
-            data: Request body (for form-data)
-            json_data: JSON request body
-            expected_status: Expected status code
-            
-        Returns:
-            Test result
-        """
         url = f"{self.base_url}{endpoint}" if self.base_url else endpoint
         
         try:
@@ -89,15 +70,6 @@ class EndpointTester:
         return result
     
     def test_multiple_endpoints(self, endpoints: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """
-        Test multiple endpoints
-        
-        Args:
-            endpoints: List of dictionaries with parameters for each endpoint
-            
-        Returns:
-            List of test results
-        """
         results = []
         for endpoint_config in endpoints:
             result = self.test_endpoint(**endpoint_config)
@@ -105,7 +77,6 @@ class EndpointTester:
         return results
     
     def get_test_summary(self) -> Dict[str, Any]:
-        """Return summary of all tests"""
         if not self.test_results:
             return {"total": 0, "message": "No tests executed"}
         
@@ -137,9 +108,6 @@ def test_endpoint_tool(
     json_data: Optional[Dict] = None,
     expected_status: Optional[int] = None
 ) -> Dict[str, Any]:
-    """
-    Wrapper function for use in agents
-    """
     tester = EndpointTester(base_url=base_url)
     return tester.test_endpoint(
         method=method,
@@ -149,4 +117,3 @@ def test_endpoint_tool(
         json_data=json_data,
         expected_status=expected_status
     )
-

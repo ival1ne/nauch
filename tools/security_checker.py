@@ -1,6 +1,3 @@
-"""
-Tool for checking API security
-"""
 import requests
 from typing import Dict, Any, Optional, List
 from datetime import datetime
@@ -8,7 +5,6 @@ import ssl
 
 
 class SecurityChecker:
-    """Class for checking API security"""
     
     def check_security(
         self,
@@ -17,20 +13,7 @@ class SecurityChecker:
         base_url: str = "",
         **kwargs
     ) -> Dict[str, Any]:
-        """
-        Check security aspects of API endpoint
-        
-        Args:
-            endpoint: Endpoint URL
-            method: HTTP method
-            base_url: Base URL (if endpoint is relative)
-            **kwargs: Additional request parameters
-            
-        Returns:
-            Security check result
-        """
         try:
-            # Build full URL
             if base_url and not endpoint.startswith("http"):
                 full_url = f"{base_url.rstrip('/')}/{endpoint.lstrip('/')}"
             else:
@@ -43,10 +26,8 @@ class SecurityChecker:
                 "checks": {}
             }
             
-            # Check HTTPS
             security_checks["checks"]["uses_https"] = full_url.startswith("https://")
             
-            # Check SSL certificate (if HTTPS)
             if full_url.startswith("https://"):
                 try:
                     response = requests.get(full_url, timeout=5, verify=True)
@@ -56,13 +37,11 @@ class SecurityChecker:
                 except:
                     security_checks["checks"]["ssl_valid"] = None
             
-            # Make request to check headers
             method_func = getattr(requests, method.lower(), requests.get)
             response = method_func(full_url, timeout=10, **kwargs)
             
             headers = response.headers
             
-            # Check security headers
             security_checks["checks"]["security_headers"] = {
                 "has_cors": "Access-Control-Allow-Origin" in headers,
                 "has_csp": "Content-Security-Policy" in headers,
@@ -72,7 +51,6 @@ class SecurityChecker:
                 "has_x_xss_protection": "X-XSS-Protection" in headers
             }
             
-            # Check for sensitive data in response
             sensitive_keywords = ["password", "token", "secret", "key", "api_key"]
             response_text = response.text.lower()
             found_sensitive = [kw for kw in sensitive_keywords if kw in response_text]
@@ -82,7 +60,6 @@ class SecurityChecker:
                 "has_exposure": len(found_sensitive) > 0
             }
             
-            # Calculate security score
             score = 0
             max_score = 10
             
@@ -128,18 +105,5 @@ def check_security_tool(
     base_url: str = "",
     **kwargs
 ) -> Dict[str, Any]:
-    """
-    Wrapper function for security checking in agents
-    
-    Args:
-        endpoint: Endpoint URL
-        method: HTTP method
-        base_url: Base URL
-        **kwargs: Additional parameters
-        
-    Returns:
-        Security check result
-    """
     checker = SecurityChecker()
     return checker.check_security(endpoint, method, base_url, **kwargs)
-

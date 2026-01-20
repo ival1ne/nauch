@@ -1,6 +1,3 @@
-"""
-Script for secure DeepSeek API key configuration
-"""
 import os
 from pathlib import Path
 import getpass
@@ -14,7 +11,6 @@ def main():
     print("The key will be saved in .env file (will not be visible in code).")
     print()
     
-    # Check for existing key
     env_file = Path(".env")
     existing_key = None
     
@@ -41,16 +37,13 @@ def main():
     print("(Input will be hidden for security)")
     print()
     
-    # Use getpass for hidden input
     api_key = getpass.getpass("DeepSeek API key: ").strip()
     
     if not api_key:
         print("\nERROR: Key was not entered")
         return
     
-    # Save to .env file
     try:
-        # Read existing .env if exists
         env_lines = []
         other_keys = {}
         
@@ -66,21 +59,16 @@ def main():
                     else:
                         env_lines.append(line.rstrip())
         
-        # Add/update DEEPSEEK_API_KEY
         other_keys["DEEPSEEK_API_KEY"] = api_key
         
-        # Write back
         with open(env_file, "w", encoding="utf-8") as f:
-            # First comment
             f.write("# DeepSeek API Configuration\n")
             f.write("# This file contains secret keys - DO NOT commit to Git!\n")
             f.write("\n")
             
-            # Then all keys
             for key, value in sorted(other_keys.items()):
                 f.write(f"{key}={value}\n")
             
-            # Then other lines (comments and empty lines)
             if env_lines:
                 f.write("\n")
                 for line in env_lines:
@@ -94,7 +82,6 @@ def main():
         print("  3. Key is stored securely and not displayed in source code")
         print()
         
-        # Set in current session
         os.environ["DEEPSEEK_API_KEY"] = api_key
         print("API key set in current session")
         

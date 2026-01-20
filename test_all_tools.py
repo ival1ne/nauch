@@ -1,13 +1,8 @@
-"""
-Comprehensive test script for all 10 tools
-Tests each tool individually to verify functionality
-"""
 from agents.model_integration import create_model_handler
 from agents import TestingAgent
 from config import MODEL_CONFIG
 import os
 
-# Load .env file if exists
 try:
     from dotenv import load_dotenv
     load_dotenv()
@@ -15,14 +10,11 @@ except ImportError:
     pass
 
 def test_all_tools():
-    """Test all 10 tools to verify they work correctly"""
-    
     print("=" * 80)
     print("COMPREHENSIVE TOOL TESTING")
     print("=" * 80)
     print()
     
-    # Initialize model handler
     print("Initializing model handler...")
     model_type = MODEL_CONFIG.get("type", "deepseek")
     api_key = MODEL_CONFIG.get("api_key") or os.getenv("DEEPSEEK_API_KEY")
@@ -36,14 +28,12 @@ def test_all_tools():
     print("Model handler initialized")
     print()
     
-    # Create agent
     print("Creating testing agent...")
     agent = TestingAgent(model_handler=handler)
     print(f"Agent created: {agent.name}")
     print(f"Total tools: {len(agent.list_tools())}")
     print()
     
-    # Test endpoint (public API for testing)
     test_url = "https://jsonplaceholder.typicode.com"
     
     print("=" * 80)
@@ -53,7 +43,6 @@ def test_all_tools():
     
     test_results = {}
     
-    # Test 1: test_endpoint
     print("Test 1/10: test_endpoint")
     print("-" * 80)
     try:
@@ -73,7 +62,6 @@ def test_all_tools():
         print(f"  Status: ✗ FAILED - {e}")
     print()
     
-    # Test 2: validate_json_schema
     print("Test 2/10: validate_json_schema")
     print("-" * 80)
     try:
@@ -93,7 +81,6 @@ def test_all_tools():
         print(f"  Status: ✗ FAILED - {e}")
     print()
     
-    # Test 3: check_performance
     print("Test 3/10: check_performance")
     print("-" * 80)
     try:
@@ -115,7 +102,6 @@ def test_all_tools():
         print(f"  Status: ✗ FAILED - {e}")
     print()
     
-    # Test 4: check_health
     print("Test 4/10: check_health")
     print("-" * 80)
     try:
@@ -135,7 +121,6 @@ def test_all_tools():
         print(f"  Status: ✗ FAILED - {e}")
     print()
     
-    # Test 5: compare_endpoints
     print("Test 5/10: compare_endpoints")
     print("-" * 80)
     try:
@@ -157,7 +142,6 @@ def test_all_tools():
         print(f"  Status: ✗ FAILED - {e}")
     print()
     
-    # Test 6: batch_test
     print("Test 6/10: batch_test")
     print("-" * 80)
     try:
@@ -182,7 +166,6 @@ def test_all_tools():
         print(f"  Status: ✗ FAILED - {e}")
     print()
     
-    # Test 7: check_security
     print("Test 7/10: check_security")
     print("-" * 80)
     try:
@@ -204,7 +187,6 @@ def test_all_tools():
         print(f"  Status: ✗ FAILED - {e}")
     print()
     
-    # Test 8: compare_responses
     print("Test 8/10: compare_responses")
     print("-" * 80)
     try:
@@ -224,7 +206,6 @@ def test_all_tools():
         print(f"  Status: ✗ FAILED - {e}")
     print()
     
-    # Test 9: check_api_coverage
     print("Test 9/10: check_api_coverage")
     print("-" * 80)
     try:
@@ -255,7 +236,6 @@ def test_all_tools():
         print(f"  Status: ✗ FAILED - {e}")
     print()
     
-    # Test 10: run_automated_tests (this one might not work without actual test files)
     print("Test 10/10: run_automated_tests")
     print("-" * 80)
     print("  Note: This tool requires actual test files to run.")
@@ -263,7 +243,6 @@ def test_all_tools():
     test_results["run_automated_tests"] = {"success": None, "note": "Requires test files"}
     print()
     
-    # Summary
     print("=" * 80)
     print("TEST SUMMARY")
     print("=" * 80)
